@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AutoLegendas</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- FontAwesome para ícones profissionais -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Cabeçalho -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-closed-captioning"></i>
+                <span>AutoLegendas</span>
+            </div>
+            <div class="header-actions">
+                <button id="btn-new-project" class="icon-btn" title="Novo Projeto"><i class="fa-solid fa-plus"></i></button>
+                <button id="btn-projects" class="icon-btn" title="Projetos Recentes"><i class="fa-solid fa-folder-open"></i></button>
+            </div>
+        </header>
+
+        <!-- Conteúdo Principal -->
+        <main class="app-main">
+            <!-- Seção Inicial / Player -->
+            <section class="video-section">
+                <div class="video-container" id="video-drop-zone">
+                    <video id="main-video" playsinline></video>
+                    <div id="subtitle-overlay" class="subtitle-overlay">Sua legenda aparecerá aqui</div>
+                    
+                    <!-- Placeholder quando não há vídeo -->
+                    <div id="upload-placeholder" class="upload-placeholder">
+                        <i class="fa-solid fa-video-slash"></i>
+                        <p>Nenhum vídeo selecionado</p>
+                        <label for="video-input" class="primary-btn">
+                            <i class="fa-solid fa-upload"></i> Adicionar Vídeo
+                        </label>
+                        <input type="file" id="video-input" accept="video/*" hidden>
+                    </div>
+                </div>
+
+                <!-- Controles do Player -->
+                <div class="player-controls" id="player-controls" style="display: none;">
+                    <button id="btn-play-pause" class="control-btn"><i class="fa-solid fa-play"></i></button>
+                    <span id="time-display">00:00 / 00:00</span>
+                    <div class="player-right-actions">
+                        <button id="btn-generate" class="accent-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Gerar Legendas</button>
+                    </div>
+                </div>
+
+                <!-- Barra de Progresso do Processamento -->
+                <div id="processing-bar" class="processing-bar" style="display: none;">
+                    <div class="progress-info">
+                        <span id="progress-text">Processando áudio...</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Abas de Edição e Configuração -->
+            <section class="editor-section" id="editor-section" style="display: none;">
+                <div class="tabs-header">
+                    <button class="tab-btn active" data-target="tab-subtitles"><i class="fa-solid fa-align-left"></i> Legendas</button>
+                    <button class="tab-btn" data-target="tab-styles"><i class="fa-solid fa-palette"></i> Estilos</button>
+                    <button class="tab-btn" data-target="tab-export"><i class="fa-solid fa-download"></i> Exportar</button>
+                </div>
+
+                <!-- Aba Legendas -->
+                <div class="tab-content active" id="tab-subtitles">
+                    <div class="subtitles-toolbar">
+                        <div class="search-box">
+                            <i class="fa-solid fa-search"></i>
+                            <input type="text" id="search-subtitle" placeholder="Buscar nas legendas...">
+                        </div>
+                        <div class="history-actions">
+                            <button id="btn-undo" class="icon-btn" title="Desfazer" disabled><i class="fa-solid fa-rotate-left"></i></button>
+                            <button id="btn-redo" class="icon-btn" title="Refazer" disabled><i class="fa-solid fa-rotate-right"></i></button>
+                        </div>
+                    </div>
+                    <div id="subtitles-list" class="subtitles-list">
+                        <!-- Inserido via JS -->
+                    </div>
+                </div>
+
+                <!-- Aba Estilos -->
+                <div class="tab-content" id="tab-styles">
+                    <div class="style-presets">
+                        <label>Estilos Prontos:</label>
+                        <div class="preset-chips">
+                            <button class="chip active" data-preset="classic">Clássico</button>
+                            <button class="chip" data-preset="tiktok">TikTok</button>
+                            <button class="chip" data-preset="reels">Reels</button>
+                            <button class="chip" data-preset="youtube">YouTube</button>
+                            <button class="chip" data-preset="impact">Impacto</button>
+                            <button class="chip" data-preset="minimal">Minimalista</button>
+                        </div>
+                    </div>
+
+                    <div class="style-controls-grid">
+                        <div class="control-group">
+                            <label>Fonte</label>
+                            <select id="style-font">
+                                <option value="Inter, sans-serif">Inter</option>
+                                <option value="Arial, sans-serif">Arial</option>
+                                <option value="'Courier New', monospace">Monospace</option>
+                                <option value="Impact, sans-serif">Impact</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>Tamanho (<span id="val-font-size">20px</span>)</label>
+                            <input type="range" id="style-font-size" min="12" max="40" value="20">
+                        </div>
+                        <div class="control-group">
+                            <label>Cor do Texto</label>
+                            <input type="color" id="style-text-color" value="#ffffff">
+                        </div>
+                        <div class="control-group">
+                            <label>Cor de Fundo</label>
+                            <input type="color" id="style-bg-color" value="#000000">
+                            <input type="range" id="style-bg-opacity" min="0" max="1" step="0.1" value="0.6" title="Opacidade do fundo">
+                        </div>
+                        <div class="control-group">
+                            <label>Alinhamento</label>
+                            <select id="style-align">
+                                <option value="center">Centro</option>
+                                <option value="left">Esquerda</option>
+                                <option value="right">Direita</option>
+                            </select>
+                        </div>
+                        <div class="control-group toggles">
+                            <label><input type="checkbox" id="style-bold" checked> Negrito</label>
+                            <label><input type="checkbox" id="style-italic"> Itálico</label>
+                            <label><input type="checkbox" id="style-outline" checked> Contorno</label>
+                            <label><input type="checkbox" id="style-shadow" checked> Sombra</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aba Exportar -->
+                <div class="tab-content" id="tab-export">
+                    <div class="export-options">
+                        <h3>Baixar Legendas</h3>
+                        <p class="hint">Escolha o formato ideal para a sua plataforma de destino.</p>
+                        <div class="export-buttons">
+                            <button id="btn-export-srt" class="primary-btn outline"><i class="fa-solid fa-file-lines"></i> Exportar .SRT</button>
+                            <button id="btn-export-vtt" class="primary-btn outline"><i class="fa-solid fa-file-code"></i> Exportar .VTT</button>
+                        </div>
+                        
+                        <hr class="divider">
+                        
+                        <h3>Incorporar no Vídeo</h3>
+                        <p class="hint">A gravação direta de legendas no vídeo requer processamento pesado em Servidor (Cloud API / FFmpeg.wasm). No navegador atual, utilize os arquivos .SRT gerados acima em seu editor de preferência (CapCut, Premiere, etc).</p>
+                        <button id="btn-export-video" class="primary-btn" disabled><i class="fa-solid fa-video"></i> Gravar Vídeo com Legendas (Em breve)</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal de Projetos Recentes -->
+    <div id="modal-projects" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Projetos Recentes</h3>
+                <button id="close-modal" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="projects-list" class="projects-list">
+                <!-- Preenchido via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
